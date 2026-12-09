@@ -10,7 +10,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "uk-atlas-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "8cefc62f-5cd6-48ba-a1fa-8b0c68eb5599"
 
 [vars]
 NEXT_PUBLIC_API_URL = ""
