@@ -1,0 +1,30 @@
+# Python virtual environments & caches
+.venv/
+**/.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Node & Next.js & Cloudflare
+node_modules/
+**/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.open-next/
+.wrangler/
+cloudflare/d1_export/
+
+# Local SQLite databases & journals
+data/*.db
+data/*.db-*
+
+# Environment & secrets
+.env
+.env.local
+
+# Logs & OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db

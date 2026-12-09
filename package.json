@@ -1,0 +1,9 @@
+{
+  "name": "uk-migration-housing-atlas",
+  "private": true,
+  "scripts": {
+    "build:cf": "npm --prefix frontend run build:cf",
+    "preview:cf": "npm --prefix frontend run preview:cf",
+    "deploy": "npm --prefix frontend run deploy"
+  }
+}

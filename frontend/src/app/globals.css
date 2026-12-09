@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    background-color: #0b1120;
+    color: #f8fafc;
+    color-scheme: dark;
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* MapLibre popup editorial styling (Light & Dark) */
+.maplibregl-popup-content {
+  border-radius: 0.5rem !important;
+  border: 1px solid #e2e8f0 !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.08),
+    0 4px 6px -4px rgba(15, 23, 42, 0.05) !important;
+  padding: 0.75rem 0.875rem !important;
+  font-family: Inter, system-ui, -apple-system, sans-serif !important;
+  color: #0f172a !important;
+}
+
+.dark .maplibregl-popup-content {
+  border-color: #334155 !important;
+  background-color: rgba(15, 23, 42, 0.94) !important;
+  box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.55) !important;
+  color: #f8fafc !important;
+  backdrop-filter: blur(8px);
+}
+
+.dark .maplibregl-popup-tip {
+  border-top-color: rgba(15, 23, 42, 0.94) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.94) !important;
+}
+
+.dark .maplibregl-ctrl-group {
+  background-color: #1e293b !important;
+  border: 1px solid #334155 !important;
+}
+
+.dark .maplibregl-ctrl-group button + button {
+  border-top-color: #334155 !important;
+}
+
+.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) brightness(0.92);
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 11px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+}

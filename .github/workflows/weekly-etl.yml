@@ -1,0 +1,75 @@
+name: Weekly UK Atlas ETL & D1 Sync
+
+on:
+  schedule:
+    - cron: '0 10 * * 5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run ETL, tests, and D1 SQL export without pushing to remote Cloudflare D1'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: weekly-etl
+  cancel-in-progress: false
+
+jobs:
+  etl-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'pipeline/requirements.txt'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install pipeline dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r pipeline/requirements.txt
+
+      - name: Seed base snapshot
+        run: python -m pipeline.seed_sample_snapshot
+
+      - name: Run full live official UK ETL
+        run: python -m pipeline.run_etl --all
+
+      - name: Enforce pipeline integrity & GDPR test gate
+        run: pytest pipeline/tests -v
+
+      - name: Export Cloudflare D1-safe SQL chunks
+        run: python -m pipeline.export_d1_sql --db data/uk_atlas.db --out-dir cloudflare/d1_export
+
+      - name: Push SQL chunks to Cloudflare D1
+        if: ${{ inputs.dry_run != true }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          for f in $(ls cloudflare/d1_export/*.sql | sort); do
+            echo "Executing $f on Cloudflare D1..."
+            npx --yes wrangler@latest d1 execute uk-atlas-db --remote --yes --file="$f"
+          done
+
+      - name: Write workflow summary
+        if: always()
+        run: |
+          {
+            echo "### UK Atlas Weekly ETL & D1 Sync"
+            echo "- **Dry Run**: \`${{ inputs.dry_run == true }}\`"
+            if [ -f cloudflare/d1_export/manifest.json ]; then
+              echo "- **Exported SQL Chunks**: $(ls cloudflare/d1_export/*.sql | wc -l)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
