@@ -8,9 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "build:cf": "opennextjs-cloudflare build",
+    "build:cf": "node -e \"const {execSync}=require('child_process');process.env.NEXT_PUBLIC_API_URL='same-origin';execSync('opennextjs-cloudflare build',{stdio:'inherit'});\"",
     "preview:cf": "opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "deploy": "node -e \"const {execSync}=require('child_process');process.env.NEXT_PUBLIC_API_URL='same-origin';execSync('opennextjs-cloudflare build && opennextjs-cloudflare deploy',{stdio:'inherit'});\""
   },
   "dependencies": {
     "clsx": "^2.1.1",

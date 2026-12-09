@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, RefreshCw } from "lucide-react";
-import { API_BASE_URL } from "@/lib/api";
+import { getApiBaseUrl } from "@/lib/api";
 
 export function PageLoadingSkeleton({
   title = "Loading official statistics...",
@@ -63,7 +63,7 @@ export function ErrorBanner({
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Configured API endpoint:{" "}
             <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-              {API_BASE_URL}
+              {getApiBaseUrl() || "same-origin (/api/v1)"}
             </code>
           </p>
           {onRetry && (

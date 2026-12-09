@@ -12,11 +12,25 @@ import type {
   SourcesResponse,
 } from "./types";
 
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL !== undefined
-    ? process.env.NEXT_PUBLIC_API_URL
-    : "http://localhost:8000"
-).replace(/\/+$/, "");
+export function getApiBaseUrl(): string {
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1" && host !== "[::1]") {
+      return "";
+    }
+  }
+  const raw = process.env.NEXT_PUBLIC_API_URL;
+  if (raw !== undefined) {
+    const trimmed = raw.trim();
+    if (trimmed === "" || trimmed === "same-origin" || trimmed === "/") {
+      return "";
+    }
+    return trimmed.replace(/\/+$/, "");
+  }
+  return "http://localhost:8000";
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 export class ApiError extends Error {
   status: number;
@@ -37,7 +51,8 @@ async function fetchJson<T>(
   signal?: AbortSignal,
   timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS
 ): Promise<T> {
-  const url = `${API_BASE_URL}${path}`;
+  const baseUrl = getApiBaseUrl();
+  const url = `${baseUrl}${path}`;
   const controller = new AbortController();
   let timedOut = false;
 
@@ -69,7 +84,7 @@ async function fetchJson<T>(
     if (timedOut) {
       throw new ApiError(
         408,
-        `Request to Atlas API timed out after ${timeoutMs}ms (${API_BASE_URL}${path}).`
+        `Request to Atlas API timed out after ${timeoutMs}ms (${baseUrl || "same-origin"}${path}).`
       );
     }
     if (
@@ -80,7 +95,7 @@ async function fetchJson<T>(
     }
     throw new ApiError(
       0,
-      `Unable to reach the Atlas API at ${API_BASE_URL}. Ensure the FastAPI backend is running.`
+      `Unable to reach the Atlas API at ${baseUrl || "same-origin (/api/v1)"}. Ensure the backend is running.`
     );
   } finally {
     clearTimeout(timeoutId);
@@ -109,7 +124,8 @@ export function getExportUrl(
   dataset: string,
   format: "csv" | "json" = "csv"
 ): string {
-  return `${API_BASE_URL}/api/v1/export/${encodeURIComponent(
+  const baseUrl = getApiBaseUrl();
+  return `${baseUrl}/api/v1/export/${encodeURIComponent(
     dataset
   )}?format=${format}`;
 }
